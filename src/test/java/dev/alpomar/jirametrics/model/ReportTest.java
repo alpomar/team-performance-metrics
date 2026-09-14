@@ -14,7 +14,7 @@ public class ReportTest {
         LinkedList<Ticket> tickets = new LinkedList<>();
         Report report = new Report(tickets, null);
 
-        String expectedCSV = "ID, Type, Summary, Cycle Time (days)\n";
+        String expectedCSV = "ID, Done, Type, Summary, Cycle Time (days), Story Points\n";
         assertEquals(expectedCSV, report.getCVS());
     }
 
@@ -58,9 +58,9 @@ public class ReportTest {
 
         Report report = new Report(tickets, validStateNames);
 
-        String expectedCSV = "ID, Type, Summary, Cycle Time (days)\n" +
-                "1,Bug,Fix issue,2\n" +
-                "2,Story,Add new feature,3\n";
+        String expectedCSV = "ID, Done, Type, Summary, Cycle Time (days), Story Points\n" +
+                "1,null,Bug,Fix issue,2,null\n" +
+                "2,null,Story,Add new feature,3,null\n";
         assertEquals(expectedCSV, report.getCVS());
     }
 

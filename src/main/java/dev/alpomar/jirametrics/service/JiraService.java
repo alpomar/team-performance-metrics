@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.LinkedList;
+import java.util.Set;
 
 @AllArgsConstructor
 @Service
@@ -40,7 +41,9 @@ public class JiraService implements AutoCloseable {
         ticket.setType(jiraIssue.getIssueType().getName());
 
         // WARNING: Story Points is a custom field; remove the following line if not present in your Jira Instance
-        ticket.setEstimate((Double)jiraIssue.getFieldByName("Story Points").getValue());
+        try{
+            ticket.setEstimate((Double)jiraIssue.getFieldByName("Story Points").getValue());
+        } catch(NullPointerException e){}
 
         // 2. Process "transitions" so we can create "states" later
         LinkedList<JiraService.Transition> transitions = new LinkedList<>();
@@ -112,7 +115,9 @@ public class JiraService implements AutoCloseable {
     public Report getReport(String query, LinkedList<String> validStateNames) throws Exception {
         LinkedList<Ticket> tickets = new LinkedList<>();
 
-        SearchResult issues = this.jira.getSearchClient().searchJql(query).get();
+        // SearchResult issues = this.jira.getSearchClient().searchJql(query).get(); // default 50, max 100
+        SearchResult issues = this.jira.getSearchClient().searchJql(query, 500, 0, Set.of("*all")).get();
+
 
         issues.getIssues().forEach(jiraIssue -> {
             Ticket ticket = transform(jiraIssue);
